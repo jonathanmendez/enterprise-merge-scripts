@@ -80,7 +80,7 @@ Both are deleted on successful completion. Delete manually to start over.
 |---|---|
 | `--dry-run` | Prints `DRY: ...` for every mutation; reads still run. |
 | `--skip-pr` | Pushes the branch but doesn't open the PR; prints the `gh` invocation. |
-| `--enterprise-remote NAME`, `--upstream-remote NAME`, `--origin-remote NAME` | Override remote names. |
+| `--enterprise-remote NAME`, `--upstream-remote NAME`, `--origin-remote NAME` | Override remote names. Defaults can also be set via `ENTFX_ENTERPRISE_REMOTE`, `ENTFX_UPSTREAM_REMOTE`, `ENTFX_ORIGIN_REMOTE`; a flag beats the env var. |
 | `--enterprise-repo OWNER/REPO` | Override the GitHub repo for `gh pr create` (default `mozilla/enterprise-firefox`). |
 
 See `--help` on either script for the full list.

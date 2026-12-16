@@ -37,8 +37,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from enterprise_merge_lib import (
-    GitOps, Merger, MergeError,
-    PENDING_ITEMS_URL, VERSION_FILES, ENT_L10N_REL,
+    GitOps, Merger, MergeError, add_common_args,
+    VERSION_FILES, ENT_L10N_REL,
     step, info, warn, done, dry,
     save_json, unlink_quiet, update_l10n_revisions,
 )
@@ -642,16 +642,10 @@ def parse_args(argv):
                    help="the major version being promoted (e.g. 152)")
     p.add_argument("--continue", dest="resume", action="store_true",
                    help="resume a paused promotion from its saved state")
-    p.add_argument("--dry-run", action="store_true",
-                   help="print mutating commands without running them")
     p.add_argument("--skip-pr", action="store_true",
                    help="do everything except the final 'gh pr create' for the promotion PR; "
                         "the two step-1 PRs are always created")
-    p.add_argument("--enterprise-remote", default="enterprise-firefox")
-    p.add_argument("--upstream-remote", default="upstream")
-    p.add_argument("--origin-remote", default="origin")
-    p.add_argument("--enterprise-repo", default="mozilla/enterprise-firefox")
-    p.add_argument("--pending-items-url", default=PENDING_ITEMS_URL)
+    add_common_args(p)
     return p.parse_args(argv)
 
 

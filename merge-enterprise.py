@@ -28,7 +28,7 @@ Usage:
 import argparse
 import sys
 
-from enterprise_merge_lib import Merger, MergeError, PENDING_ITEMS_URL
+from enterprise_merge_lib import Merger, MergeError, add_common_args
 
 
 def parse_args(argv):
@@ -40,18 +40,12 @@ def parse_args(argv):
     p.add_argument("--branch", required=True, choices=["main", "beta", "release"])
     p.add_argument("--resume", action="store_true",
                    help="continue after manually resolving and committing a merge conflict")
-    p.add_argument("--dry-run", action="store_true",
-                   help="print mutating commands without running them")
     p.add_argument("--skip-pr", action="store_true",
                    help="do everything except 'gh pr create'; print the gh command")
     p.add_argument("--tag", default="",
                    help="merge a specific tag instead of upstream/<branch>; "
                         "tag must be an ancestor of upstream/<branch>")
-    p.add_argument("--enterprise-remote", default="enterprise-firefox")
-    p.add_argument("--upstream-remote", default="upstream")
-    p.add_argument("--origin-remote", default="origin")
-    p.add_argument("--enterprise-repo", default="mozilla/enterprise-firefox")
-    p.add_argument("--pending-items-url", default=PENDING_ITEMS_URL)
+    add_common_args(p)
     return p.parse_args(argv)
 
 
