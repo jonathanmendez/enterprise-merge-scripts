@@ -3,6 +3,7 @@ and promotion scripts.
 
 Imported by merge-enterprise.py and promote-enterprise.py. Provides:
   - constants (PENDING_ITEMS_URL, VERSION_FILES, ...)
+  - add_common_args (argparse args shared by both scripts)
   - color/log helpers (step, info, warn, done, dry)
   - the MergeError exception
   - the GitOps mixin (_git/_git_out/_git_lines/_git_check/_action)
@@ -31,6 +32,31 @@ PENDING_ITEMS_URL = (
     "https://docs.google.com/document/d/"
     "1PfqxfzGFmNuOUa1anLCMWkHNLFSY1DE2h7Yvk-VExyY/edit?tab=t.o6sj23jc0xws"
 )
+
+def add_common_args(p):
+    """Add the arguments shared by merge-enterprise.py and
+    promote-enterprise.py to argparse parser p.
+
+    Remote-name defaults can be set via ENTFX_* environment variables;
+    an explicit flag still wins over the env var.
+    """
+    p.add_argument("--dry-run", action="store_true",
+                   help="print mutating commands without running them")
+    p.add_argument("--enterprise-remote",
+                   default=os.environ.get("ENTFX_ENTERPRISE_REMOTE", "enterprise-firefox"),
+                   help="enterprise remote name (env: ENTFX_ENTERPRISE_REMOTE; "
+                        "default: %(default)s)")
+    p.add_argument("--upstream-remote",
+                   default=os.environ.get("ENTFX_UPSTREAM_REMOTE", "upstream"),
+                   help="upstream remote name (env: ENTFX_UPSTREAM_REMOTE; "
+                        "default: %(default)s)")
+    p.add_argument("--origin-remote",
+                   default=os.environ.get("ENTFX_ORIGIN_REMOTE", "origin"),
+                   help="your fork's remote name (env: ENTFX_ORIGIN_REMOTE; "
+                        "default: %(default)s)")
+    p.add_argument("--enterprise-repo", default="mozilla/enterprise-firefox")
+    p.add_argument("--pending-items-url", default=PENDING_ITEMS_URL)
+
 
 VERSION_FILES = [
     "browser/config/version.txt",
