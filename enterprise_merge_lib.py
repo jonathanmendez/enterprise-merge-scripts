@@ -19,6 +19,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
@@ -105,13 +109,25 @@ class GitOps:
 
     dry_run: bool = False
 
-    def _git(self, *args, allow_fail=False):
+    def _git(self, *args, allow_fail=False, retries=0):
         """Mutating git. Honors self.dry_run. Returns exit code; raises
-        MergeError on non-zero unless allow_fail."""
+        MergeError on non-zero unless allow_fail.
+
+        retries: extra attempts (with backoff) for idempotent commands that
+        can fail transiently on Windows, e.g. "unable to stat just-written
+        file" when antivirus/indexers briefly hold a file git just wrote."""
         if self.dry_run:
             dry("git " + " ".join(shlex.quote(a) for a in args))
             return 0
         rc = subprocess.run(["git", *args]).returncode
+        for attempt in range(retries):
+            if rc == 0:
+                break
+            delay = 0.5 * (2 ** attempt)
+            warn(f"git {args[0]} failed (exit {rc}); retrying in {delay:g}s "
+                 f"({attempt + 1}/{retries})")
+            time.sleep(delay)
+            rc = subprocess.run(["git", *args]).returncode
         if rc != 0 and not allow_fail:
             raise MergeError(f"git {' '.join(args)} failed (exit {rc})")
         return rc
@@ -545,8 +561,9 @@ class Merger(GitOps, MachOps):
                 if only_version:
                     step(f"Only version lines conflicted ({len(conflicts)}); "
                          f"taking upstream, step 6 will swap")
-                    self._git("checkout", "--theirs", "--", *conflicts)
-                    self._git("add", "--", *conflicts)
+                    self._git("checkout", "--theirs", "--", *conflicts,
+                              retries=4)
+                    self._git("add", "--", *conflicts, retries=4)
                     self._git("commit", "--no-edit")
                     done("Merge completed; version files auto-resolved.")
                     return True
